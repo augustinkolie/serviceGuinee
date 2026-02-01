@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #4285F4;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
+
+  --color-secondary-50: #fffbeb;
+  --color-secondary-100: #fef3c7;
+  --color-secondary-200: #fde68a;
+  --color-secondary-300: #fcd34d;
+  --color-secondary-400: #fbbf24;
+  --color-secondary-500: #F4B400;
+  --color-secondary-600: #d97706;
+  --color-secondary-700: #b45309;
+  --color-secondary-800: #92400e;
+  --color-secondary-900: #78350f;
+
+  --color-noir-leger: #121212;
+  --color-vert-guinee: #10B981;
+
+  /* Refined Professional Palette */
+  --color-heading-dark: #1e293b;
+  /* Slate 800: Moins agressif que le noir pur */
+  --color-text-main: #334155;
+  /* Slate 700: Doux et lisible */
+  --color-text-muted: #64748b;
+  /* Slate 500: Pour les descriptions */
+
+  --font-sans: "Outfit", "Inter", "system-ui", "sans-serif";
+  --font-handwriting: "Caveat", cursive;
+}
+
+@variant dark (&:where(.dark, .dark *));
+
+a,
+button,
+[role="button"],
+input[type="submit"],
+input[type="button"] {
+  cursor: pointer;
+}
+
+:root {
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  @apply bg-white text-slate-900 transition-colors duration-300 antialiased font-sans;
+}
+
+html.dark body {
+  @apply bg-noir-leger text-slate-50;
+}
+
+/* Custom Utilities that aren't native to tailwind or easier as components */
+@layer components {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Map specific tweaks */
+.leaflet-container {
+  @apply h-full w-full bg-slate-800 !z-0;
+}
+
+.map-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}

@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(uuid())
+  name             String
+  firstName        String?
+  lastName         String?
+  email            String    @unique
+  password         String
+  role             Role      @default(CLIENT)
+  profession       String?
+  bio              String?
+  location         String?
+  phoneNumber      String?
+  profileImage     String?
+  rating           Float     @default(0)
+  isVerified       Boolean   @default(false)
+  availability     Boolean   @default(true)
+  pricing          Float?
+  landline         String?
+  tollFree         String?
+  whatsapp         String?
+  birthday         DateTime?
+  newsletter       Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  receivedBookings Booking[] @relation("ProviderBookings")
+  bookedServices   Booking[] @relation("RequesterBookings")
+  receivedMessages Message[] @relation("ReceivedMessages")
+  sentMessages     Message[] @relation("SentMessages")
+  services         Service[] @relation("ProviderServices")
+  wallet           Wallet?
+}
+
+model Service {
+  id          String    @id @default(uuid())
+  title       String
+  description String
+  category    String
+  price       Float
+  unit        String    @default("h")
+  location    String
+  isAvailable Boolean   @default(true)
+  images      String[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  latitude    Float
+  longitude   Float
+  providerId  String
+  bookings    Booking[]
+  provider    User      @relation("ProviderServices", fields: [providerId], references: [id])
+}
+
+model Booking {
+  id              String              @id @default(uuid())
+  status          BookingStatus       @default(PENDING)
+  bookingType     BookingType         @default(INSTANT)
+  quotationStatus QuotationStatus     @default(NONE)
+  date            DateTime
+  scheduledTime   String?
+  totalPrice      Float
+  location        String
+  notes           String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  notifSms        Boolean             @default(false)
+  notifWhatsapp   Boolean             @default(false)
+  notifPush       Boolean             @default(true)
+  requesterId     String
+  serviceId       String
+  providerId      String
+  provider        User                @relation("ProviderBookings", fields: [providerId], references: [id])
+  requester       User                @relation("RequesterBookings", fields: [requesterId], references: [id])
+  service         Service             @relation(fields: [serviceId], references: [id])
+  transactions    WalletTransaction[]
+}
+
+model Message {
+  id          String      @id @default(uuid())
+  content     String?
+  audioUrl    String?
+  type        MessageType @default(TEXT)
+  read        Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime
+  senderId    String
+  recipientId String
+  recipient   User        @relation("ReceivedMessages", fields: [recipientId], references: [id])
+  sender      User        @relation("SentMessages", fields: [senderId], references: [id])
+}
+
+model Wallet {
+  id           String              @id @default(uuid())
+  balance      Float               @default(0)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  userId       String              @unique
+  user         User                @relation(fields: [userId], references: [id])
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id          String   @id @default(uuid())
+  type        String
+  amount      Float
+  description String?
+  status      String   @default("completed")
+  date        DateTime @default(now())
+  walletId    String
+  bookingId   String?
+  booking     Booking? @relation(fields: [bookingId], references: [id])
+  wallet      Wallet   @relation(fields: [walletId], references: [id])
+}
+
+enum Role {
+  CLIENT
+  PROVIDER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  QUOTATION_REQUESTED
+}
+
+enum QuotationStatus {
+  NONE
+  REQUESTED
+  PROVIDED
+  ACCEPTED
+  REJECTED
+}
+
+enum BookingType {
+  INSTANT
+  QUOTATION
+}
+
+enum MessageType {
+  TEXT
+  VOICE
+  IMAGE
+}

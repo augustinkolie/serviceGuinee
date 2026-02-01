@@ -1,0 +1,13 @@
+{
+    "name": "plateforme-root",
+    "version": "1.0.0",
+    "description": "Root package for Plateforme project",
+    "private": true,
+    "scripts": {
+        "install:all": "npm install && cd frontend && npm install",
+        "dev": "cd frontend && npm run dev"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2"
+    }
+}
